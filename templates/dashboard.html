@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animated-content {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+    </style>
+</head>
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+    {% for message in messages %}
+    <center>{{ message }}</center>
+    {% endfor %}
+{% endif %}
+{% endwith %}
+{% block body %}{% endblock %}
+<body class="min-h-screen">
+
+    <div class="animated-content p-4 md:p-8">
+        <!-- Navbar -->
+        <nav class="bg-white rounded-2xl shadow-xl p-4 flex flex-col md:flex-row items-center justify-between mb-8">
+            <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                <!-- Notes Dropdown -->
+                <div class="relative group">
+                    <button class="px-5 py-2 rounded-xl flex items-center bg-gray-100 hover:bg-gray-200 transition">
+                        Notes
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <ul class="absolute hidden group-hover:block top-12 left-0 bg-white text-gray-800 rounded-xl shadow-lg z-10 w-48 py-2">
+                        <li><a href="{{ url_for('addnotes') }}" class="block px-4 py-2 hover:bg-gray-100">Add Notes</a></li>
+                        <li><a href="{{ url_for('viewallnotes') }}" class="block px-4 py-2 hover:bg-gray-100">View All Notes</a></li>
+                        <li><a href="{{ url_for('getexceldata') }}" class="block px-4 py-2 hover:bg-gray-100">Get Excel</a></li>
+                    </ul>
+                </div>
+
+                <!-- Files Dropdown -->
+                <div class="relative group">
+                    <button class="px-5 py-2 rounded-xl flex items-center bg-gray-100 hover:bg-gray-200 transition">
+                        Files
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <ul class="absolute hidden group-hover:block top-12 left-0 bg-white text-gray-800 rounded-xl shadow-lg z-10 w-48 py-2">
+                        <li><a href="{{ url_for('uploadfile') }}" class="block px-4 py-2 hover:bg-gray-100">Upload File</a></li>
+                        <li><a href="{{ url_for('viewallfiles') }}" class="block px-4 py-2 hover:bg-gray-100">View All Files</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- User + Search + Logout -->
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-700 font-medium">{{ session.get('user') }}</span>
+                <form action="{{url_for('search')}}" method="post">
+                <input type="text" placeholder="Search..." class="border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring focus:ring-gray-300" name="sdata">
+                <button>Submit</button>
+                </form>
+                <a href="{{ url_for('userlogout') }}" class="bg-red-500 text-white px-5 py-2 rounded-xl font-bold hover:bg-red-600 transition">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </div>
+    {% if search_result %}
+    <h2 class="text-3xl font-bold mb-6">All Notes</h2>
+    <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="px-6 py-3 text-left">Notes ID</th>
+                    <th class="px-6 py-3 text-left">Title</th>
+                    <th class="px-6 py-3 text-left">Created</th>
+                    <th class="px-6 py-3 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in search_result %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">{{i[0]}}</td>
+                    <td class="px-6 py-4">{{i[1]}}</td>
+                    <td class="px-6 py-4">{{i[3]}}</td>
+                    <td class="px-6 py-4">
+                        <a href="{{url_for('viewnotes', nid=i[0])}}" class="text-blue-500">View</a> |
+                        <a href="{{url_for('updatenotes', nid=i[0])}}" class="text-yellow-500">Update</a> |
+                        <a href="{{url_for('deletenotes', nid=i[0])}}" class="text-red-500">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {%endif%}
+
+        {% if search_result2 %}
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-200">
+                <tr>
+                    <th class="px-6 py-3 text-left">File ID</th>
+                    <th class="px-6 py-3 text-left">File Name</th>
+                    <th class="px-6 py-3 text-left">Created</th>
+                    <th class="px-6 py-3 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in search_result2 %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">{{i[0]}}</td>
+                    <td class="px-6 py-4">{{i[1]}}</td>
+                    <td class="px-6 py-4">{{i[3]}}</td>
+                    <td class="px-6 py-4">
+                        <a href="{{url_for('viewfile',fid=i[0])}}" class="text-blue-500">View</a> |
+                        <a href="{{url_for('downloadfile',fid=i[0])}}" class="text-green-500">Download</a> |
+                        <a href="{{url_for('deletefiles', fid=i[0])}}" class="text-red-500">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {%endif%}
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Note</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+  <h2 class="text-3xl font-bold mb-6">Add New Note</h2>
+  <form method="POST" class="bg-white p-6 rounded-lg shadow-md">
+    <div class="mb-6">
+      <label for="note-title" class="block text-lg font-bold mb-2">Title</label>
+      <input type="text" id="note-title" name="note-title" required
+        class="w-full px-4 py-3 border border-gray-300 rounded-xl">
+    </div>
+    <div class="mb-6">
+      <label for="note-description" class="block text-lg font-bold mb-2">Description</label>
+      <textarea id="note-description" name="note-description" rows="5" required
+        class="w-full px-4 py-3 border border-gray-300 rounded-xl"></textarea>
+    </div>
+    <button type="submit"
+      class="w-full bg-black text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-800 transition-colors duration-300">
+      Add Note
+    </button>
+  </form>
+</body>
+</html>
